@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d7192a">
+<meta name="description" content="Registra tus jugadas de Powerball y Mega Millions, revisa resultados automáticamente y explora estadísticas honestas.">
+<title>Boleto Claro</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="topin">
+    <div class="brand"><img src="icons/icon-192.png" alt="" width="30" height="30"><span>Boleto Claro</span></div>
+    <div class="gsw" role="tablist" aria-label="Juego">
+      <button role="tab" data-g="pb" aria-selected="true">Powerball</button>
+      <button role="tab" data-g="mm" aria-selected="false">Mega Millions</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- INICIO -->
+  <section class="view" id="v-inicio">
+    <div class="card hero">
+      <div class="mut" id="lastLbl">Último sorteo</div>
+      <div class="balls big" id="lastBalls"></div>
+      <div class="row sp"><span id="lastMeta" class="mut"></span><span id="nextDraw" class="pill"></span></div>
+    </div>
+    <div class="alert" id="newAlert" hidden></div>
+    <div class="grid2">
+      <div class="card stat"><div class="mut">Gastado</div><div class="num" id="sumSpent">$0</div></div>
+      <div class="card stat"><div class="mut">Ganado</div><div class="num" id="sumWon">$0</div></div>
+    </div>
+    <h2>Tus jugadas recientes</h2>
+    <div id="recent"></div>
+    <h2>Sorteos anteriores</h2>
+    <ol class="hist" id="hist"></ol>
+    <p class="mut small" id="dataInfo"></p>
+  </section>
+
+  <!-- GENERAR -->
+  <section class="view" id="v-generar" hidden>
+    <div class="card hero">
+      <div class="mut">Tu jugada</div>
+      <div class="balls big" id="genHero"></div>
+      <div class="chips" id="methods" role="group" aria-label="Método"></div>
+      <p class="mut small" id="methodDesc"></p>
+      <div class="row">
+        <label class="mut" for="qty">Jugadas</label>
+        <select id="qty"><option>1</option><option selected>5</option><option>10</option></select>
+        <button class="btn" id="go">Generar</button>
+      </div>
+    </div>
+    <ol class="tix" id="tix"></ol>
+    <p class="note">Ningún método aumenta tus probabilidades de ganar: cada combinación tiene exactamente la misma. "Anti‑popular" solo reduce la probabilidad de compartir el premio si ganas. Compruébalo en Estadísticas → ¿Funciona?</p>
+  </section>
+
+  <!-- MIS JUGADAS -->
+  <section class="view" id="v-jugadas" hidden>
+    <div class="seg" role="tablist">
+      <button role="tab" data-sub="tickets" aria-selected="true">Jugadas</button>
+      <button role="tab" data-sub="favs" aria-selected="false">Favoritas</button>
+    </div>
+    <div id="sub-tickets">
+      <button class="btn wide" id="newTicket">+ Registrar una jugada</button>
+      <form class="card form" id="tForm" hidden>
+        <h3 id="tFormTitle">Nueva jugada</h3>
+        <div class="numin" id="tNums"></div>
+        <div class="grid2">
+          <label>Primer sorteo<input type="date" id="tDate" required></label>
+          <label>Sorteos seguidos<select id="tN"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option><option>20</option></select></label>
+        </div>
+        <label class="chk" id="tPPw"><input type="checkbox" id="tPP"> Power Play (+$1 por sorteo)</label>
+        <label id="tMXw">Multiplicador impreso en tu boleto<select id="tMX"><option value="">No lo sé</option><option>2</option><option>3</option><option>4</option><option>5</option><option>10</option></select></label>
+        <label class="chk"><input type="checkbox" id="tFav"> Guardar también en favoritas</label>
+        <p class="mut small" id="tCost"></p>
+        <p class="err" id="tErr"></p>
+        <div class="row"><button class="btn" type="submit">Guardar</button><button class="btn o" type="button" id="tCancel">Cancelar</button></div>
+      </form>
+      <div id="tickets"></div>
+    </div>
+    <div id="sub-favs" hidden>
+      <form class="card form" id="fForm">
+        <h3>Nueva favorita</h3>
+        <div class="numin" id="fNums"></div>
+        <label>Nombre (opcional)<input id="fName" maxlength="40" placeholder="Cumpleaños de mamá"></label>
+        <p class="err" id="fErr"></p>
+        <button class="btn" type="submit">Guardar favorita</button>
+      </form>
+      <div id="favs"></div>
+    </div>
+  </section>
+
+  <!-- ESTADÍSTICAS -->
+  <section class="view" id="v-stats" hidden>
+    <h2>El historial en un boleto</h2>
+    <p class="mut small" id="statsSub"></p>
+    <div class="legend"><span>Sale menos</span><span class="grad"></span><span>Sale más</span></div>
+    <div class="slip" id="slipW"></div>
+    <h3 id="ballTitle"></h3>
+    <div class="slip" id="slipB"></div>
+    <div class="card"><h3>Más calientes</h3><div class="lst" id="hot"></div></div>
+    <div class="card"><h3>Más tiempo sin salir</h3><div class="lst" id="cold"></div></div>
+    <div class="card"><h3>Impares por sorteo</h3><div id="oe"></div></div>
+    <div class="card"><h3>¿Hay algún sesgo?</h3><p id="chi"></p></div>
+    <div class="card" id="bt">
+      <h3>¿Funciona? Prueba contra el pasado</h3>
+      <p class="small">Cada método "predice" los últimos sorteos usando solo los datos anteriores a cada uno (20 jugadas por sorteo). Luego se comparan los aciertos con el azar.</p>
+      <button class="btn" id="runBt">Correr prueba</button> <span class="mut small" id="btInfo"></span>
+      <div class="scroll"><table id="btT"><thead><tr><th>Método</th><th>Aciertos</th><th>Bola</th><th>vs. azar</th></tr></thead><tbody></tbody></table></div>
+      <p class="mut small" id="btNote"></p>
+    </div>
+  </section>
+
+  <!-- MÁS -->
+  <section class="view" id="v-mas" hidden>
+    <div class="card">
+      <h3>¿Cuánto vale realmente un boleto?</h3>
+      <div class="form">
+        <label>Premio mayor anunciado (millones USD)<input id="jp" type="number" inputmode="decimal" value="500" min="1"></label>
+        <div class="grid2">
+          <label>Pago en efectivo %<input id="cash" type="number" value="46" min="1" max="100"></label>
+          <label>Boletos vendidos (millones)<input id="sold" type="number" value="150" min="0"></label>
+          <label>Impuesto federal %<input id="fed" type="number" value="37" min="0" max="60"></label>
+          <label>Impuesto Kentucky %<input id="ky" type="number" value="3.5" min="0" max="15" step="0.1"></label>
+        </div>
+      </div>
+      <div class="evbig" id="evBig"></div>
+      <p id="evTxt"></p>
+      <div id="evKv"></div>
+      <p class="mut small">Valores de ejemplo; ajústalos al sorteo. Confirma las tasas de impuestos vigentes con un profesional.</p>
+    </div>
+    <div class="card">
+      <h3>Respaldo de tus jugadas</h3>
+      <p class="small">Tus jugadas se guardan solo en este teléfono. Haz un respaldo antes de cambiar de teléfono o borrar la app.</p>
+      <div class="row"><button class="btn" id="exp">Exportar</button><label class="btn o file">Importar<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
+      <textarea id="expTxt" readonly hidden></textarea>
+      <p class="mut small" id="bkMsg"></p>
+    </div>
+    <div class="card">
+      <h3>Juega con responsabilidad</h3>
+      <p class="small">La lotería es entretenimiento, no una inversión. Solo para mayores de 18 años. Si el juego te está causando problemas, llama gratis y de forma confidencial al <b>1‑800‑GAMBLER</b> (1‑800‑426‑2537).</p>
+    </div>
+    <div class="card">
+      <h3>Acerca de</h3>
+      <p class="small">Boleto Claro no vende boletos ni está afiliada a ninguna lotería. Los resultados vienen de datos públicos oficiales y se actualizan solos; verifica siempre tu premio con la lotería de tu estado antes de reclamarlo.</p>
+      <p class="small"><a href="privacy.html">Política de privacidad</a></p>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar" aria-label="Secciones">
+  <a href="#inicio" data-v="inicio"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Inicio</a>
+  <a href="#generar" data-v="generar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Generar</a>
+  <a href="#jugadas" data-v="jugadas"><svg viewBox="0 0 24 24"><path d="M4 6h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z"/></svg>Mis jugadas</a>
+  <a href="#stats" data-v="stats"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Estadísticas</a>
+  <a href="#mas" data-v="mas"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>Más</a>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
