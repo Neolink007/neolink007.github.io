@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.neolink007.boletoclaro",
+        "sha256_cert_fingerprints": ["A2:50:E7:41:6E:65:0E:E3:BE:AD:4A:6A:28:07:6C:9F:70:88:91:7F:DC:43:89:2D:8B:E9:15:23:84:07:6D:3C"]
+      }
+    }]
